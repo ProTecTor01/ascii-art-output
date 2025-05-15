@@ -10,17 +10,11 @@ import (
 	"unicode/utf8"
 )
 
-// ErrInvalidInput указывает на недопустимый ввод.
-var ErrInvalidInput = errors.New("ввод должен содержать только печатные ASCII-символы (32-126) или \\n")
 
-// ErrInvalidBanner указывает на проблему с файлом баннера.
-var ErrInvalidBanner = errors.New("файл баннера имеет неверный формат")
-
-// ErrUnsupportedBanner указывает, что указанный баннер не поддерживается.
-var ErrUnsupportedBanner = errors.New("неподдерживаемый баннер")
-
-// ErrTooWide указывает, что строка слишком длинная для корректного отображения.
-var ErrTooWide = errors.New("входная строка слишком длинная, попробуйте разбить её на части или увеличить ширину терминала")
+var ErrInvalidInput = errors.New("ввод должен содержать только печатные ASCII-символы (32-126) или \\n") // Недопустимый ввод.
+var ErrInvalidBanner = errors.New("файл баннера имеет неверный формат") // Проблема с файлом баннера.
+var ErrUnsupportedBanner = errors.New("неподдерживаемый баннер") // Указанный баннер не поддерживается.
+var ErrTooWide = errors.New("входная строка слишком длинная, попробуйте разбить её на части или увеличить ширину терминала") // Строка слишком длинная для корректного отображения.
 
 // bannerMap хранит отображение символов на их ASCII-представления.
 type bannerMap map[rune][]string
@@ -33,7 +27,7 @@ var supportedBanners = map[string]bool{
 }
 
 // maxLineLength определяет максимальную длину строки в символах (для предотвращения переноса в терминале).
-const maxLineLength = 120
+const maxLineLength = 22
 
 // Generate создаёт ASCII-арт для входной строки, используя указанный баннер.
 func Generate(input, bannerName string) (string, error) {
@@ -49,7 +43,7 @@ func Generate(input, bannerName string) (string, error) {
 	// Проверяем длину каждой строки ввода
 	lines := strings.Split(processedInput, "\n")
 	for _, line := range lines {
-		if utf8.RuneCountInString(line) > maxLineLength/10 { // Примерно 10 символов на rune в баннере
+		if utf8.RuneCountInString(line) > maxLineLength { // Примерно 10 символов на rune в баннере
 			return "", fmt.Errorf("generate: %w", ErrTooWide)
 		}
 	}
