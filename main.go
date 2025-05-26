@@ -16,7 +16,7 @@ func main() {
 	}
 
 	input := os.Args[1]
-	bannerName := "shadow"
+	bannerName := "standard"
 	if len(os.Args) == 3 {
 		bannerName = os.Args[2]
 	}

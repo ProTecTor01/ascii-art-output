@@ -10,10 +10,9 @@ import (
 	"unicode/utf8"
 )
 
-
-var ErrInvalidInput = errors.New("ввод должен содержать только печатные ASCII-символы (32-126) или \\n") // Недопустимый ввод.
-var ErrInvalidBanner = errors.New("файл баннера имеет неверный формат") // Проблема с файлом баннера.
-var ErrUnsupportedBanner = errors.New("неподдерживаемый баннер") // Указанный баннер не поддерживается.
+var ErrInvalidInput = errors.New("ввод должен содержать только печатные ASCII-символы (32-126) или \\n")                     // Недопустимый ввод.
+var ErrInvalidBanner = errors.New("файл баннера имеет неверный формат")                                                      // Проблема с файлом баннера.
+var ErrUnsupportedBanner = errors.New("неподдерживаемый баннер")                                                             // Указанный баннер не поддерживается.
 var ErrTooWide = errors.New("входная строка слишком длинная, попробуйте разбить её на части или увеличить ширину терминала") // Строка слишком длинная для корректного отображения.
 
 // bannerMap хранит отображение символов на их ASCII-представления.
@@ -27,7 +26,7 @@ var supportedBanners = map[string]bool{
 }
 
 // maxLineLength определяет максимальную длину строки в символах (для предотвращения переноса в терминале).
-const maxLineLength = 22
+const maxLineLength = 26
 
 // Generate создаёт ASCII-арт для входной строки, используя указанный баннер.
 func Generate(input, bannerName string) (string, error) {
