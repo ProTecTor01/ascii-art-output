@@ -8,67 +8,67 @@ run_test() {
     go run . "$2" $3
 }
 
-# Тест 1: Простое слово "hello"
-run_test "1. Простое слово" "hello"      
+# Тест 1: Simple word "hello"
+run_test "1. Simple word" "hello"      
 
 
-# Тест 2: Слово в верхнем регистре "HELLO"
-run_test "2. Верхний регистр" "HELLO"
+# Тест 2: Word with CAPS "HELLO"
+run_test "2. Word with CAPS" "HELLO"
 
 
-# Тест 3: Смешанный регистр и пробел "HeLlo HuMaN"
-run_test "3. Смешанный регистр и пробел" "HeLlo HuMaN"
+# Тест 3: Mixed case and space "HeLlo HuMaN"
+run_test "3. Mixed case and space" "HeLlo HuMaN"
 
-# Тест 4: Слова с цифрами "1Hello 2There"
-run_test "4. Слова с цифрами" "1Hello 2There" 
+# Тест 4: Words with numbers "1Hello 2There"
+run_test "4. Words with numbers" "1Hello 2There" 
 
-# Тест 5: Перенос строки "Hello\nThere"
-run_test "5. Перенос строки" "Hello\nThere"
+# Тест 5: Line break "Hello\nThere"
+run_test "5. Line break" "Hello\nThere"
 
-# Тест 6: Двойной перенос строки "Hello\n\nThere"
-run_test "6. Двойной перенос строки" "Hello\n\nThere"
+# Тест 6: Double line break "Hello\n\nThere"
+run_test "6. Double line break" "Hello\n\nThere"
 
-# Тест 7: Специальные символы "{Hello & There #}"
-run_test "7. Специальные символы" "{Hello & There #}"
+# Тест 7: Special characters "{Hello & There #}"
+run_test "7. Special characters" "{Hello & There #}"
 
-# Тест 8: Строка с цифрами и пробелами 'hello There 1 to 2!'
-run_test "8. Строка с цифрами и пробелами" "hello There 1 to 2!"
+# Тест 8: String with numbers and spaces 'hello There 1 to 2!'
+run_test "8. String with numbers and spaces" "hello There 1 to 2!"
 
-# Тест 9: Смесь букв, цифр и спецсимволов "MaD3IrA&LiSboN"
-run_test "9. Смесь букв, цифр и спецсимволов" "MaD3IrA&LiSboN"
+# Тест 9: A mixture of letters, numbers and special characters "MaD3IrA&LiSboN"
+run_test "9. A mixture of letters, numbers and special characters" "MaD3IrA&LiSboN"
 
-# Тест 10: Смесь букв, цифр и спецсимволов "1a\"#FdwHywR&/()="
-run_test "10. Смесь букв, цифр и спецсимволов" "1a\"#FdwHywR&/()="
+# Тест 10: A mixture of letters, numbers and special characters "1a\"#FdwHywR&/()="
+run_test "10. A mixture of letters, numbers and special characters" "1a\"#FdwHywR&/()="
 
-# Тест 11: Смесь букв, цифр и спецсимволов "{|}~"
-run_test "11. Смесь букв, цифр и спецсимволов" "{|}~"
+# Тест 11: Special chars with with curly brackets "{|}~"
+run_test "11. Special chars with with curly brackets" "{|}~"
 
-# Тест 12: Смесь букв, цифр и спецсимволов "[\]^_ 'a"
-run_test "12. Смесь букв, цифр и спецсимволов" "[\]^_ 'a"
+# Тест 12: Special chars with with brackets "[\]^_ 'a"
+run_test "12. Special chars with with brackets" "[\]^_ 'a"
 
-# Тест 13: Смесь букв, цифр и спецсимволов "RGB"
-run_test "13. Смесь букв, цифр и спецсимволов" "RGB"
+# Тест 13: Just RGB "RGB"
+run_test "13. Just RGB" "RGB"
 
-# Тест 14: Смесь букв, цифр и спецсимволов ":;<=>?@"
-run_test "14. Смесь букв, цифр и спецсимволов" ":;<=>?@"
+# Тест 14: Special simbols ":;<=>?@"
+run_test "14. Special simbols" ":;<=>?@"
 
-# Тест 15: Смесь букв, цифр и спецсимволов '\!" #$%&'"'"'()*+,-./'
-run_test "15. Смесь букв, цифр и спецсимволов" '\!" #$%&'"'"'()*+,-./'
+# Тест 15: More special simbols '\!" #$%&'"'"'()*+,-./'
+run_test "15. More special simbols" '\!" #$%&'"'"'()*+,-./'
 
-# Тест 16: Смесь букв, цифр и спецсимволов "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-run_test "16. Смесь букв, цифр и спецсимволов" "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+# Тест 16: Alphabet caps "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+run_test "16. Alphabet caps" "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-# Тест 17: Смесь букв, цифр и спецсимволов "abcdefghijklmnopqrstuvwxyz"
-run_test "17. Смесь букв, цифр и спецсимволов" "abcdefghijklmnopqrstuvwxyz"
+# Тест 17: Alphabet "abcdefghijklmnopqrstuvwxyz"
+run_test "17. Alphabet caps" "abcdefghijklmnopqrstuvwxyz"
 
-# Тест 18: Смесь букв, цифр и спецсимволов "wantRUN"
-run_test "18. Смесь букв, цифр и спецсимволов" "wantRUN"
+# Тест 18: Four lower case letters and three upper case letters "wantRUN"
+run_test "18. Four lower case letters and three upper case letters" "wantRUN"
 
-# Тест 19: Смесь букв, цифр и спецсимволов "number 95"
-run_test "19. Смесь букв, цифр и спецсимволов" "number 95"
+# Тест 19: Five lower case letters, a space and two numbers "number 95"
+run_test "19. Five lower case letters, a space and two numbers" "number 95"
 
-# Тест 20: Смесь букв, цифр и спецсимволов "P@$$"
-run_test "20. Смесь букв, цифр и спецсимволов" "P@$$"
+# Тест 20: One upper case letters and 3 special characters "P@$%"
+run_test "20. One upper case letters and 3 special characters" "P@$%"
 
-# Тест 21: Смесь букв, цифр и спецсимволов "no  1 #%CAN"
-run_test "21. Смесь букв, цифр и спецсимволов" "no  1 #%CAN"
+# Тест 21: Two lower case letters, two spaces, one number, two special characters and three upper case letters "no  1 #%CAN"
+run_test "21. Two lower case letters, two spaces, one number, two special characters and three upper case letters" "no  1 #%CAN"
