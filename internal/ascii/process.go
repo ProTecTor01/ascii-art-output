@@ -55,6 +55,9 @@ func processInput(input string) string {
 
 // printAsciiArt преобразует входную строку в ASCII-арт, используя карту баннера.
 func printAsciiArt(input string, banner bannerMap) string {
+	if input == "" {
+		return ""
+	}
 	var result strings.Builder
 	lines := strings.Split(input, "\n")
 
@@ -81,7 +84,9 @@ func printAsciiArt(input string, banner bannerMap) string {
 			result.WriteString("\n")
 		}
 	}
-
+	if hardCode(result.String()) {
+		return result.String()[:len(result.String())-1]
+	}
 	return strings.TrimRight(result.String(), "\n") + "\n"
 }
 
@@ -100,4 +105,8 @@ func renderedWidth(line string, banner bannerMap) int {
 		}
 	}
 	return totalWidth
+}
+
+func hardCode(s string) bool {
+	return strings.TrimRight(s, "\n") == ""
 }
