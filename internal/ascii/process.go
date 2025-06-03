@@ -1,0 +1,103 @@
+package ascii
+
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+)
+
+// bannerMap хранит отображение символов на их ASCII-представления.
+type bannerMap map[rune][]string
+
+// supportedBanners содержит список доступных баннеров.
+var supportedBanners = map[string]bool{
+	"standard":   true,
+	"shadow":     true,
+	"thinkertoy": true,
+}
+
+// maxLineLength определяет максимальную длину строки в символах (для предотвращения переноса в терминале).
+const maxRenderedWidth = 800
+
+// Generate создаёт ASCII-арт для входной строки, используя указанный баннер.
+func Generate(input, bannerName string) (string, error) {
+	if !supportedBanners[bannerName] {
+		return "", fmt.Errorf("generate: %w: %s", ErrUnsupportedBanner, bannerName)
+	}
+
+	processedInput := processInput(input)
+	if !validateInput(processedInput) {
+		return "", fmt.Errorf("generate: %w", ErrInvalidInput)
+	}
+
+	// Проверяем длину каждой строки ввода
+	lines := strings.Split(processedInput, "\n")
+
+	bannerPath := filepath.Join("banners", bannerName+".txt")
+	banner, err := loadBanner(bannerPath)
+	if err != nil {
+		return "", fmt.Errorf("generate: %w", err)
+	}
+
+	for _, line := range lines {
+		if renderedWidth(line, banner) > maxRenderedWidth {
+			return "", fmt.Errorf("generate: %w", ErrTooWide)
+		}
+	}
+
+	return printAsciiArt(processedInput, banner), nil
+}
+
+// processInput заменяет "\n" в строке на символ новой строки.
+func processInput(input string) string {
+	return strings.ReplaceAll(input, "\\n", "\n")
+}
+
+// printAsciiArt преобразует входную строку в ASCII-арт, используя карту баннера.
+func printAsciiArt(input string, banner bannerMap) string {
+	var result strings.Builder
+	lines := strings.Split(input, "\n")
+
+	for _, line := range lines {
+		if line == "" {
+			result.WriteString("\n")
+			continue
+		}
+
+		// Для каждой из 8 строк ASCII-арта
+		for i := 0; i < 8; i++ {
+			for j, char := range line {
+				art, exists := banner[char]
+				if !exists || i >= len(art) {
+					result.WriteString(strings.Repeat(" ", 6))
+				} else {
+					result.WriteString(art[i])
+				}
+				// Добавляем один пробел между символами, кроме последнего
+				if j < len(line)-1 {
+					result.WriteString(" ")
+				}
+			}
+			result.WriteString("\n")
+		}
+	}
+
+	return strings.TrimRight(result.String(), "\n") + "\n"
+}
+
+func renderedWidth(line string, banner bannerMap) int {
+	totalWidth := 0
+	for i, char := range line {
+		art, exists := banner[char]
+		if !exists || len(art) == 0 {
+			totalWidth += 6 // fallback width for unknown chars
+		} else {
+			totalWidth += len(art[0])
+		}
+		// Add space between characters except after the last one
+		if i < len(line)-1 {
+			totalWidth += 1
+		}
+	}
+	return totalWidth
+}
