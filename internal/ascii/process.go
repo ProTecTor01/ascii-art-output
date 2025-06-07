@@ -61,6 +61,8 @@ func printAsciiArt(input string, banner bannerMap) string {
 	var result strings.Builder
 	lines := strings.Split(input, "\n")
 
+	
+
 	for _, line := range lines {
 		if line == "" {
 			result.WriteString("\n")
