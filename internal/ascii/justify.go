@@ -8,43 +8,24 @@ import (
 	"strings"
 )
 
+const asciiBlockHeight = 8
 const defaultTermWidth = 80
 
-func AlignOutput(output string, termWidth int, alignType string, input string, font bannerMap) string {
+func ApplyAlignment(output string, termWidth int, alignType string, font bannerMap, inputLines []string) (string, error) {
 	lines := strings.Split(output, "\n")
 	result := make([]string, len(lines))
-	inputLines := strings.Split(input, "\n")
-	for i := 0; i < len(lines); i += 8 {
-		if i/8+(i%8) < len(inputLines) && len(inputLines[i/8+(i%8)]) == 0 {
-			result[i] = lines[i]
-			i -= 7
-			continue
-		}
+
+	for i := 0; i < len(lines); i += asciiBlockHeight {
 		if i+7 >= len(lines) {
-			for j := i; j < len(lines); j++ {
-				result[j] = lines[j]
-			}
+			copy(result[i:], lines[i:])
 			break
 		}
-		inputLineIdx := i/8 + (i % 8)
-		if inputLineIdx >= len(inputLines) {
-			for j := 0; j < 8; j++ {
-				result[i+j] = lines[i+j]
-			}
-			continue
-		}
-		inputLine := inputLines[inputLineIdx]
-		if strings.TrimSpace(inputLine) == "" {
-			for j := 0; j < 8; j++ {
-				result[i+j] = lines[i+j]
-			}
-			continue
-		}
+
 		maxLineWidth := len(lines[i])
 		if maxLineWidth > termWidth {
-			fmt.Println("error: the width of line is longer than the width of terminal")
-			os.Exit(1)
+			return "", fmt.Errorf("line width (%d) exceeds terminal width (%d), cannot apply alignment", maxLineWidth, termWidth)
 		}
+
 		switch alignType {
 		case "left":
 			AlignLeft(result, lines, i)
@@ -53,16 +34,17 @@ func AlignOutput(output string, termWidth int, alignType string, input string, f
 		case "right":
 			AlignRight(result, lines, i, termWidth, maxLineWidth)
 		case "justify":
-			AlignJustify(result, lines, i, termWidth, maxLineWidth, inputLine, font)
+			AlignJustify(result, lines, i, font, inputLines, termWidth)
 		default:
-			AlignLeft(result, lines, i)
+			return "", fmt.Errorf("invalid align type: %q. Must be one of: left, right, center, justify", alignType)
 		}
 	}
-	return strings.Join(result, "\n")
+
+	return strings.Join(result, "\n"), nil
 }
 
-func AlignJustify(result, lines []string, i, TermWidth, maxLineWidth int, input string, font bannerMap){
-	fmt.Println("hui")
+func AlignJustify(result, lines []string, i int, font bannerMap, inputLines []string, termWidth int) {
+
 }
 
 func AlignLeft(result, lines []string, i int) {
@@ -88,7 +70,6 @@ func AlignRight(result, lines []string, i, termWidth, maxLineWidth int) {
 		result[i+j] = strings.Repeat(" ", pad) + lines[i+j]
 	}
 }
-
 
 func GetTermWidth() int {
 	cmd := exec.Command("stty", "size")

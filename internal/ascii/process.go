@@ -16,9 +16,6 @@ var supportedBanners = map[string]bool{
 	"thinkertoy": true,
 }
 
-// maxLineLength определяет максимальную длину строки в символах (для предотвращения переноса в терминале).
-const maxRenderedWidth = 800
-
 // Generate создаёт ASCII-арт для входной строки, используя указанный баннер.
 func Generate(input, bannerName string) (string, error) {
 	if !supportedBanners[bannerName] {
