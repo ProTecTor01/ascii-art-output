@@ -10,7 +10,7 @@ import (
 
 const defaultTermWidth = 80
 
-func AlignOutput(output string, termWidth int, alignType string, input string, font parse.Font) string {
+func AlignOutput(output string, termWidth int, alignType string, input string, font bannerMap) string {
 	lines := strings.Split(output, "\n")
 	result := make([]string, len(lines))
 	inputLines := strings.Split(input, "\n")

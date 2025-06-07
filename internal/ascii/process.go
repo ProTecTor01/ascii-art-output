@@ -30,19 +30,10 @@ func Generate(input, bannerName string) (string, error) {
 		return "", fmt.Errorf("generate: %w", ErrInvalidInput)
 	}
 
-	// Проверяем длину каждой строки ввода
-	lines := strings.Split(processedInput, "\n")
-
 	bannerPath := filepath.Join("banners", bannerName+".txt")
 	banner, err := loadBanner(bannerPath)
 	if err != nil {
 		return "", fmt.Errorf("generate: %w", err)
-	}
-
-	for _, line := range lines {
-		if renderedWidth(line, banner) > maxRenderedWidth {
-			return "", fmt.Errorf("generate: %w", ErrTooWide)
-		}
 	}
 
 	return printAsciiArt(processedInput, banner), nil
@@ -60,10 +51,9 @@ func printAsciiArt(input string, banner bannerMap) string {
 	}
 	var result strings.Builder
 	lines := strings.Split(input, "\n")
+	linesRewritten := compareLength(lines, banner)
 
-	
-
-	for _, line := range lines {
+	for _, line := range linesRewritten {
 		if line == "" {
 			result.WriteString("\n")
 			continue
@@ -86,15 +76,16 @@ func printAsciiArt(input string, banner bannerMap) string {
 			result.WriteString("\n")
 		}
 	}
+
 	if hardCode(result.String()) {
 		return result.String()[:len(result.String())-1]
 	}
 	return strings.TrimRight(result.String(), "\n") + "\n"
 }
 
-func renderedWidth(line string, banner bannerMap) int {
+func recordedWidth(line string, banner bannerMap) int {
 	totalWidth := 0
-	for i, char := range line {
+	for _, char := range line {
 		art, exists := banner[char]
 		if !exists || len(art) == 0 {
 			totalWidth += 6 // fallback width for unknown chars
@@ -102,13 +93,37 @@ func renderedWidth(line string, banner bannerMap) int {
 			totalWidth += len(art[0])
 		}
 		// Add space between characters except after the last one
-		if i < len(line)-1 {
-			totalWidth += 1
-		}
+		//if i < len(line)-1 {
+		totalWidth += 1
+		//}
 	}
 	return totalWidth
 }
 
-func hardCode(s string) bool {
+// CompareLength of every line and cuts it if it is longer than terminal
+func compareLength(input []string, banner bannerMap) []string {
+	linesResult := make([]string, 0, 10)
+	startOver := false
+	for _, line := range input {
+		indexOfCut := len(line) - 1
+		for recordedWidth(line[:indexOfCut], banner) > GetTermWidth() {
+			indexOfCut--
+		}
+		if recordedWidth(line[(indexOfCut-1):], banner) > GetTermWidth() {
+			startOver = true
+		}
+		if indexOfCut < len(line)-1 {
+			linesResult = append(linesResult, line[:indexOfCut], line[(indexOfCut-1):])
+		} else if indexOfCut == len(line)-1 {
+			linesResult = append(linesResult, line)
+		}
+	}
+	if startOver {
+		linesResult = compareLength(linesResult, banner)
+	}
+	return linesResult
+}
+
+func hardCode(s string) bool { //#\n\n\n\n case
 	return strings.TrimRight(s, "\n") == ""
 }
