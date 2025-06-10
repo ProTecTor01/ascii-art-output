@@ -11,7 +11,7 @@ import (
 const asciiBlockHeight = 8
 const defaultTermWidth = 80
 
-func ApplyAlignment(output string, termWidth int, alignType string, font bannerMap, inputLines []string) (string, error) {
+func ApplyAlignment(output string, termWidth int, alignType string, banner bannerMap) (string, error) {
 	lines := strings.Split(output, "\n")
 	result := make([]string, len(lines))
 
@@ -34,7 +34,7 @@ func ApplyAlignment(output string, termWidth int, alignType string, font bannerM
 		case "right":
 			AlignRight(result, lines, i, termWidth, maxLineWidth)
 		case "justify":
-			AlignJustify(result, lines, i, font, inputLines, termWidth)
+			AlignLeft(result, lines, i)
 		default:
 			return "", fmt.Errorf("invalid align type: %q. Must be one of: left, right, center, justify", alignType)
 		}
@@ -43,9 +43,76 @@ func ApplyAlignment(output string, termWidth int, alignType string, font bannerM
 	return strings.Join(result, "\n"), nil
 }
 
-func AlignJustify(result, lines []string, i int, font bannerMap, inputLines []string, termWidth int) {
-
+func Justifying(str string, banner bannerMap, termWidth int) string {
+	result := ""
+	missingSpaces := (termWidth - recordedWidth(str, banner)) / 6
+	words := WordCount(str)
+	numOfGaps := len(words) - 1
+	betweenWords := missingSpaces / numOfGaps
+	extraAfterWords := missingSpaces % numOfGaps
+	fmt.Println(betweenWords, extraAfterWords)
+	for i, word := range words {
+		result += word
+		if i != numOfGaps {
+			result += strings.Repeat(" ", betweenWords)
+		} else {
+			result += strings.Repeat(" ", extraAfterWords)
+		}
+	}
+	fmt.Println(result)
+	return result
 }
+
+// func AlignJustify(result, lines []string, i, termWidth, maxLineWidth int, banner bannerMap) {
+// 	// Calculate the total padding needed
+// 	fmt.Println(termWidth, maxLineWidth)
+// 	totalPadding := (termWidth - maxLineWidth) / getCharWidth(' ', banner)
+// 	if totalPadding <= 0 {
+// 		// If no padding needed or negative, just copy the lines
+// 		copy(result[i:i+8], lines[i:i+8])
+// 		return
+// 	}
+
+// 	// For each of the 8 lines in this character
+// 	for j := 0; j < 8; j++ {
+// 		lineIndex := i + j
+// 		if lineIndex >= len(lines) {
+// 			continue
+// 		}
+
+// 		originalLine := lines[lineIndex]
+
+// 		// If only one word or empty line, left align
+// 		if wordCount <= 1 {
+// 			result[lineIndex] = originalLine
+// 			continue
+// 		}
+
+// 		// Calculate spaces to distribute
+// 		totalSpaces := wordCount - 1
+// 		spacePerGap := totalPadding / totalSpaces
+// 		extraSpaces := totalPadding % totalSpaces
+// 		fmt.Println(wordCount, totalSpaces, spacePerGap, extraSpaces)
+
+// 		var justified strings.Builder
+// 		for _, char := range originalLine {
+// 			charStr := string(char)
+// 			justified.WriteString(charStr)
+// 		}
+// 		for k := 1; k < wordCount; k++ {
+// 			spaces := spacePerGap
+// 			if k <= extraSpaces {
+// 				spaces++
+// 			}
+
+// 			justified.WriteString(strings.Repeat(" ", spaces+1)) // +1 for the original space
+// 		}
+
+// 		// Distribute spaces between words
+
+// 		result[lineIndex] = justified.String()
+// 	}
+// }
 
 func AlignLeft(result, lines []string, i int) {
 	copy(result[i:i+8], lines[i:i+8])

@@ -17,7 +17,7 @@ var supportedBanners = map[string]bool{
 }
 
 // Generate создаёт ASCII-арт для входной строки, используя указанный баннер.
-func Generate(input, bannerName string) (string, error) {
+func Generate(input, bannerName string, alignFlag string) (string, error) {
 	if !supportedBanners[bannerName] {
 		return "", fmt.Errorf("generate: %w: %s", ErrUnsupportedBanner, bannerName)
 	}
@@ -33,7 +33,7 @@ func Generate(input, bannerName string) (string, error) {
 		return "", fmt.Errorf("generate: %w", err)
 	}
 
-	return printAsciiArt(processedInput, banner), nil
+	return printAsciiArt(processedInput, banner, alignFlag), nil
 }
 
 // processInput заменяет "\n" в строке на символ новой строки.
@@ -42,20 +42,24 @@ func processInput(input string) string {
 }
 
 // printAsciiArt преобразует входную строку в ASCII-арт, используя карту баннера.
-func printAsciiArt(input string, banner bannerMap) string {
+func printAsciiArt(input string, banner bannerMap, alignFlag string) string {
 	if input == "" {
 		return ""
 	}
 	var result strings.Builder
+	var resultToString string
 	lines := strings.Split(input, "\n")
-	linesRewritten := compareLength(lines, banner)
+	linesRewritten := cutWords(lines, banner)
 
-	for _, line := range linesRewritten {
+	termWidth := GetTermWidth()
+	for i, line := range linesRewritten {
+		if alignFlag == "justify" && i == len(linesRewritten)-1 {
+			line = Justifying(line, banner, termWidth)
+		}
 		if line == "" {
 			result.WriteString("\n")
 			continue
 		}
-
 		// Для каждой из 8 строк ASCII-арта
 		for i := 0; i < 8; i++ {
 			for j, char := range line {
@@ -72,12 +76,13 @@ func printAsciiArt(input string, banner bannerMap) string {
 			}
 			result.WriteString("\n")
 		}
+		resultToString, _ = ApplyAlignment(result.String(), termWidth, alignFlag, banner)
 	}
 
 	if hardCode(result.String()) {
-		return result.String()[:len(result.String())-1]
+		return result.String()[:len(resultToString)-1]
 	}
-	return strings.TrimRight(result.String(), "\n") + "\n"
+	return strings.TrimRight(resultToString, "\n") + "\n"
 }
 
 func recordedWidth(line string, banner bannerMap) int {
@@ -98,10 +103,14 @@ func recordedWidth(line string, banner bannerMap) int {
 }
 
 // CompareLength of every line and cuts it if it is longer than terminal
-func compareLength(input []string, banner bannerMap) []string {
+func cutWords(input []string, banner bannerMap) []string {
 	linesResult := make([]string, 0, 10)
 	startOver := false
 	for _, line := range input {
+		if len(line) == 1 {
+			linesResult = append(linesResult, line)
+			continue
+		}
 		indexOfCut := len(line) - 1
 		for recordedWidth(line[:indexOfCut], banner) > GetTermWidth() {
 			indexOfCut--
@@ -110,17 +119,28 @@ func compareLength(input []string, banner bannerMap) []string {
 			startOver = true
 		}
 		if indexOfCut < len(line)-1 {
-			linesResult = append(linesResult, line[:indexOfCut], line[(indexOfCut-1):])
+			linesResult = append(linesResult, line[:indexOfCut], line[indexOfCut:])
 		} else if indexOfCut == len(line)-1 {
 			linesResult = append(linesResult, line)
 		}
 	}
 	if startOver {
-		linesResult = compareLength(linesResult, banner)
+		linesResult = cutWords(linesResult, banner)
 	}
 	return linesResult
 }
 
 func hardCode(s string) bool { //#\n\n\n\n case
 	return strings.TrimRight(s, "\n") == ""
+}
+
+func WordCount(s string) []string {
+	// Trim leading and trailing whitespace
+	s = strings.Trim(s, " ")
+	if s == "" {
+		return nil
+	}
+	words := strings.Split(s, " ")
+
+	return words
 }

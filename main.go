@@ -1,29 +1,59 @@
 package main
 
 import (
+	"ASCII-ART/internal/ascii"
+	"flag"
 	"fmt"
 	"os"
-
-	"ASCII-ART/internal/ascii"
+	"strings"
 )
 
 func main() {
-	if len(os.Args) < 2 || len(os.Args) > 3 {
-		fmt.Fprintln(os.Stderr, "Использование: go run . <строка> [баннер]")
-		fmt.Fprintln(os.Stderr, "Пример: go run . \"Hello\" standard")
-		fmt.Fprintln(os.Stderr, "Доступные баннеры: standard, shadow, thinkertoy")
+	// Define flags
+	alignFlag := flag.String("align", "left", "Text alignment (left, right, center, justify)")
+	flag.Usage = func() {
+		fmt.Fprintln(os.Stderr, "Usage: go run . [options] <string> [banner]")
+		fmt.Fprintln(os.Stderr, "Example:")
+		fmt.Fprintln(os.Stderr, "  go run . --align=right \"Hello\" standard")
+		fmt.Fprintln(os.Stderr, "  go run . \"Hello\"")
+		fmt.Fprintln(os.Stderr, "Options:")
+		flag.PrintDefaults()
+		fmt.Fprintln(os.Stderr, "Available banners: standard, shadow, thinkertoy")
+	}
+	flag.Parse()
+
+	// Get remaining non-flag arguments
+	args := flag.Args()
+
+	// Validate arguments
+	if len(args) < 1 || len(args) > 2 {
+		flag.Usage()
 		os.Exit(1)
 	}
 
-	input := os.Args[1]
+	input := args[0]
 	bannerName := "standard"
-	if len(os.Args) == 3 {
-		bannerName = os.Args[2]
+	if len(args) == 2 {
+		bannerName = args[1]
 	}
 
-	art, err := ascii.Generate(input, bannerName)
+	// Validate alignment value
+	validAlignments := map[string]bool{
+		"left":    true,
+		"right":   true,
+		"center":  true,
+		"justify": true,
+	}
+	if !validAlignments[strings.ToLower(*alignFlag)] {
+		fmt.Fprintf(os.Stderr, "Error: Invalid alignment value '%s'\n", *alignFlag)
+		flag.Usage()
+		os.Exit(1)
+	}
+
+	// Generate ASCII art with alignment
+	art, err := ascii.Generate(input, bannerName, *alignFlag)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Ошибка: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
 
