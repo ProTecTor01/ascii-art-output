@@ -44,9 +44,12 @@ func ApplyAlignment(output string, termWidth int, alignType string, banner banne
 }
 
 func Justifying(str string, banner bannerMap, termWidth int) string {
+	words := WordCount(str)
+	if len(words) == 1 {
+		return str
+	}
 	result := ""
 	missingSpaces := (termWidth - recordedWidth(str, banner)) / 6
-	words := WordCount(str)
 	numOfGaps := len(words) - 1
 	betweenWords := missingSpaces / numOfGaps
 	extraAfterWords := missingSpaces % numOfGaps
