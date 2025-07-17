@@ -5,7 +5,8 @@
 ## 🚀 Пример запуска
 
 ```bash
-go run ./cmd/asciiart "Hello, World!" standard.txt
+go run . "Hello, World!" standard.txt
+go run . --align=right "something" standard
 ```
 
 ---
@@ -34,6 +35,7 @@ go run ./cmd/asciiart "Hello, World!" standard.txt
 - Безопасная обработка аргументов.
 - Валидация баннера перед использованием.
 - Проверка допустимости символов перед рендерингом.
+- Выравнивание при помощи justify
 ---
 
 ## 🔒 Защита от ошибок
@@ -52,14 +54,16 @@ go run ./cmd/asciiart "Hello, World!" standard.txt
 ```bash
 go run main.go "Hello, World!"
 ```
-
+```
+go run . --align=right "something" standard
+```
 Баннеры должны располагаться в папке `banners/` относительно корня проекта.
 
 ---
 
 ## 🧪 Тестирование
 
-Проект содержит юнит-тесты в файле `run_tests.go`.
+Проект содержит юнит-тесты в файле `run_tests.go` и `justify.go`
 
 Тесты покрывают:
 Базовую функциональность рендеринга ASCII-арта,
@@ -76,12 +80,14 @@ ascii-art/
 │   │   └── process.go         # Все процессы
 │   │   └── error.go           # Работа с ошибками
 │   │   └── input.go           # ввод
+│   │   └── justify.go           # выравнивание по justify
 ├── banners/               # Баннеры шрифтов
 │   ├── standard.txt
 │   ├── shadow.txt
 │   └── thinkertoy.txt
 ├── README.md              # общее описание проекта
 └── run_tests.sh           # unit-тесты
+── justify.sh           # justify-тесты
 ```
 
 ---
