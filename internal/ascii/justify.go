@@ -21,7 +21,7 @@ func ApplyAlignment(output string, termWidth int, alignType string, banner banne
 			break
 		}
 
-		maxLineWidth := len(lines[i])
+		maxLineWidth := len(lines[i]) + 1
 		if maxLineWidth > termWidth {
 			return "", fmt.Errorf("line width (%d) exceeds terminal width (%d), cannot apply alignment", maxLineWidth, termWidth)
 		}
@@ -48,21 +48,33 @@ func Justifying(str string, banner bannerMap, termWidth int) string {
 	if len(words) == 1 {
 		return str
 	}
-	result := ""
-	missingSpaces := (termWidth - recordedWidth(str, banner)) / 6
+
+	spaceWidth := recordedWidth(" ", banner)
+	currentWidth := recordedWidth(str, banner)
+	missingSpaces := (termWidth - currentWidth) / spaceWidth
 	numOfGaps := len(words) - 1
+
+	if numOfGaps == 0 || missingSpaces <= 0 {
+		return str
+	}
+
 	betweenWords := missingSpaces / numOfGaps
-	extraAfterWords := missingSpaces % numOfGaps
-	fmt.Println(betweenWords, extraAfterWords)
+	extraSpaces := missingSpaces % numOfGaps
+
+	result := ""
 	for i, word := range words {
 		result += word
-		if i != numOfGaps {
-			result += strings.Repeat(" ", betweenWords)
-		} else {
-			result += strings.Repeat(" ", extraAfterWords)
+		if i < numOfGaps {
+			// Distribute extra spaces starting from the left
+			spacesToAdd := betweenWords + 1
+			if i < extraSpaces {
+				spacesToAdd++
+			}
+			result += strings.Repeat(" ", spacesToAdd)
 		}
 	}
-	fmt.Println(result)
+	fmt.Println("betweenWords:", betweenWords, "extraSpaces:", extraSpaces)
+	fmt.Println("result:", result)
 	return result
 }
 

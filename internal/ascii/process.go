@@ -95,37 +95,38 @@ func recordedWidth(line string, banner bannerMap) int {
 			totalWidth += len(art[0])
 		}
 		// Add space between characters except after the last one
-		//if i < len(line)-1 {
 		totalWidth += 1
-		//}
 	}
 	return totalWidth
 }
 
-// CompareLength of every line and cuts it if it is longer than terminal
 func cutWords(input []string, banner bannerMap) []string {
-	linesResult := make([]string, 0, 10)
-	startOver := false
+	linesResult := make([]string, 0, len(input)*2) // Potentially double if split
+	termWidth := GetTermWidth()
+
 	for _, line := range input {
-		if len(line) == 1 {
-			linesResult = append(linesResult, line)
-			continue
+		// Keep processing the line while it exceeds terminal width
+		for len(line) > 0 {
+			if recordedWidth(line, banner) <= termWidth {
+				linesResult = append(linesResult, line)
+				break
+			}
+
+			// Find max prefix that fits
+			cutIndex := len(line)
+			for i := 1; i <= len(line); i++ {
+				if recordedWidth(line[:i], banner) > termWidth {
+					cutIndex = i - 1
+					break
+				}
+			}
+			if cutIndex <= 0 {
+				// Can't cut safely; break one character to prevent infinite loop
+				cutIndex = 1
+			}
+			linesResult = append(linesResult, line[:cutIndex])
+			line = line[cutIndex:]
 		}
-		indexOfCut := len(line) - 1
-		for recordedWidth(line[:indexOfCut], banner) > GetTermWidth() {
-			indexOfCut--
-		}
-		if recordedWidth(line[(indexOfCut-1):], banner) > GetTermWidth() {
-			startOver = true
-		}
-		if indexOfCut < len(line)-1 {
-			linesResult = append(linesResult, line[:indexOfCut], line[indexOfCut:])
-		} else if indexOfCut == len(line)-1 {
-			linesResult = append(linesResult, line)
-		}
-	}
-	if startOver {
-		linesResult = cutWords(linesResult, banner)
 	}
 	return linesResult
 }
