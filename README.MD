@@ -5,7 +5,7 @@
 ## 🚀 Пример запуска
 
 ```bash
-go run . "Hello, World!" standard.txt
+go run . "Hello, World!" standard
 go run . --align=right "something" standard
 ```
 
