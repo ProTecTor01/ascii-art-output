@@ -98,5 +98,5 @@ ascii-art/
 - Оптимизирован для чтения и сопровождения.
 
 
-## 👨‍💻 Авторы - Yersultan S., Zhagiparov A., Kortel D.
+## 👨‍💻 Авторы - Aiat., Zhagiparov A., Kortel D.
 Реализовано как учебная задача.
