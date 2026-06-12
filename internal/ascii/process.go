@@ -49,9 +49,12 @@ func printAsciiArt(input string, banner bannerMap, alignFlag string) string {
 	var result strings.Builder
 	var resultToString string
 	lines := strings.Split(input, "\n")
-	linesRewritten := cutWords(lines, banner)
-
 	termWidth := GetTermWidth()
+	linesRewritten := lines
+	if alignFlag != "" {
+		linesRewritten = cutWords(lines, banner)
+	}
+
 	for i, line := range linesRewritten {
 		if alignFlag == "justify" && i == len(linesRewritten)-1 {
 			line = Justifying(line, banner, termWidth)
@@ -62,21 +65,22 @@ func printAsciiArt(input string, banner bannerMap, alignFlag string) string {
 		}
 		// Для каждой из 8 строк ASCII-арта
 		for i := 0; i < 8; i++ {
-			for j, char := range line {
+			for _, char := range line {
 				art, exists := banner[char]
 				if !exists || i >= len(art) {
 					result.WriteString(strings.Repeat(" ", 6))
 				} else {
 					result.WriteString(art[i])
 				}
-				// Добавляем один пробел между символами, кроме последнего
-				if j < len(line)-1 {
-					result.WriteString(" ")
-				}
 			}
 			result.WriteString("\n")
 		}
+	}
+
+	if alignFlag != "" {
 		resultToString, _ = ApplyAlignment(result.String(), termWidth, alignFlag, banner)
+	} else {
+		resultToString = result.String()
 	}
 
 	if hardCode(result.String()) {
@@ -94,8 +98,6 @@ func recordedWidth(line string, banner bannerMap) int {
 		} else {
 			totalWidth += len(art[0])
 		}
-		// Add space between characters except after the last one
-		totalWidth += 1
 	}
 	return totalWidth
 }

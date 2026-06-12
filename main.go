@@ -4,31 +4,41 @@ import (
 	"ASCII-ART/internal/ascii"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 )
 
+const outputUsage = "Usage: go run . [OPTION] [STRING] [BANNER]\nEX: go run . --output=<fileName.txt> something standard\n"
+
 func main() {
-	// Define flags
-	alignFlag := flag.String("align", "left", "Text alignment (left, right, center, justify)")
-	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: go run . [options] <string> [banner]")
-		fmt.Fprintln(os.Stderr, "Example:")
-		fmt.Fprintln(os.Stderr, "  go run . --align=right \"Hello\" standard")
-		fmt.Fprintln(os.Stderr, "  go run . \"Hello\"")
-		fmt.Fprintln(os.Stderr, "Options:")
-		flag.PrintDefaults()
-		fmt.Fprintln(os.Stderr, "Available banners: standard, shadow, thinkertoy")
+	run(os.Args[1:], os.Stdout, os.Stderr)
+}
+
+func run(rawArgs []string, stdout, stderr io.Writer) int {
+	if !validOutputFlagFormat(rawArgs) {
+		printUsage(stderr)
+		return 1
 	}
-	flag.Parse()
 
-	// Get remaining non-flag arguments
-	args := flag.Args()
+	flags := flag.NewFlagSet("ascii-art", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
 
-	// Validate arguments
+	alignFlag := flags.String("align", "", "Text alignment (left, right, center, justify)")
+	outputFile := flags.String("output", "", "Write result to a file")
+	flags.Usage = func() {
+		printUsage(stderr)
+	}
+
+	if err := flags.Parse(rawArgs); err != nil {
+		printUsage(stderr)
+		return 1
+	}
+
+	args := flags.Args()
 	if len(args) < 1 || len(args) > 2 {
-		flag.Usage()
-		os.Exit(1)
+		printUsage(stderr)
+		return 1
 	}
 
 	input := args[0]
@@ -37,25 +47,67 @@ func main() {
 		bannerName = args[1]
 	}
 
-	// Validate alignment value
+	align := strings.ToLower(*alignFlag)
 	validAlignments := map[string]bool{
 		"left":    true,
 		"right":   true,
 		"center":  true,
 		"justify": true,
 	}
-	if !validAlignments[strings.ToLower(*alignFlag)] {
-		fmt.Fprintf(os.Stderr, "Error: Invalid alignment value '%s'\n", *alignFlag)
-		flag.Usage()
-		os.Exit(1)
+	if alignFlagProvided(rawArgs) && !validAlignments[align] {
+		fmt.Fprintf(stderr, "Error: Invalid alignment value '%s'\n", *alignFlag)
+		printUsage(stderr)
+		return 1
 	}
 
-	// Generate ASCII art with alignment
-	art, err := ascii.Generate(input, bannerName, *alignFlag)
+	art, err := ascii.Generate(input, bannerName, align)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		os.Exit(1)
+		fmt.Fprintf(stderr, "Error: %v\n", err)
+		return 1
 	}
 
-	fmt.Print(art)
+	if *outputFile != "" {
+		if err := os.WriteFile(*outputFile, []byte(art), 0644); err != nil {
+			fmt.Fprintf(stderr, "Error: %v\n", err)
+			return 1
+		}
+		return 0
+	}
+
+	fmt.Fprint(stdout, art)
+	return 0
+}
+
+func printUsage(w io.Writer) {
+	fmt.Fprint(w, outputUsage)
+}
+
+func validOutputFlagFormat(args []string) bool {
+	for _, arg := range args {
+		if arg == "--" {
+			break
+		}
+		if strings.HasPrefix(arg, "--output") {
+			if !strings.HasPrefix(arg, "--output=") || strings.TrimPrefix(arg, "--output=") == "" {
+				return false
+			}
+			continue
+		}
+		if strings.HasPrefix(arg, "-output") {
+			return false
+		}
+	}
+	return true
+}
+
+func alignFlagProvided(args []string) bool {
+	for _, arg := range args {
+		if arg == "--" {
+			break
+		}
+		if arg == "--align" || arg == "-align" || strings.HasPrefix(arg, "--align=") || strings.HasPrefix(arg, "-align=") {
+			return true
+		}
+	}
+	return false
 }

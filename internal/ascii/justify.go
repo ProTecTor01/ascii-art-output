@@ -65,7 +65,6 @@ func Justifying(str string, banner bannerMap, termWidth int) string {
 	for i, word := range words {
 		result += word
 		if i < numOfGaps {
-			// Distribute extra spaces starting from the left
 			spacesToAdd := betweenWords + 1
 			if i < extraSpaces {
 				spacesToAdd++
@@ -73,8 +72,6 @@ func Justifying(str string, banner bannerMap, termWidth int) string {
 			result += strings.Repeat(" ", spacesToAdd)
 		}
 	}
-	fmt.Println("betweenWords:", betweenWords, "extraSpaces:", extraSpaces)
-	fmt.Println("result:", result)
 	return result
 }
 
