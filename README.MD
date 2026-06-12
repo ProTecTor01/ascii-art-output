@@ -130,5 +130,5 @@ ascii-art/
 - Оптимизирован для чтения и сопровождения.
 
 
-## 👨‍💻 Авторы - Aiat., Zhagiparov A., Kortel D.
+## 👨‍💻 Авторы - Yersultan S., Zhagiparov A., Kortel D.
 Реализовано как учебная задача.
